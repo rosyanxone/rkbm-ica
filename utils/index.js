@@ -24,12 +24,16 @@ function formatDate(dateStr) {
     "Dec",
   ];
   const formattedMonth = months[date.getMonth()];
+  
+  try {
+    // Get last two digits of year
+    const formattedYear = year.slice(-2);
 
-  // Get last two digits of year
-  const formattedYear = year.slice(-2);
-
-  // Return formatted date (dd-Mmm-YY)
-  return `${formattedDay}-${formattedMonth}-${formattedYear}`;
+    // Return formatted date (dd-Mmm-YY)
+    return `${formattedDay}-${formattedMonth}-${formattedYear}`;
+  } catch (error) {
+    return `${formattedDay}-${formattedMonth}-2025`;
+  }
 }
 
 function sortRKBM(rkbms) {
@@ -41,7 +45,13 @@ function sortRKBM(rkbms) {
     const dateA = new Date(`${monthA} ${dayA} 20${yearA}`);
     const dateB = new Date(`${monthB} ${dayB} 20${yearB}`);
 
-    return dateA - dateB;
+    // Primary sorting by date
+    if (dateA - dateB !== 0) {
+      return dateA - dateB;
+    }
+
+    // Secondary sorting by title (ascending order)
+    return a.company.localeCompare(b.company);
   });
 }
 

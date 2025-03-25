@@ -8,6 +8,7 @@ function exportExcel(datas) {
 
   const format = [
     { header: "Tanggal", key: "date", width: 10 },
+    { header: "Perusahaan", key: "company", width: 10 },
     { header: "Nomor RKBM", key: "no", width: 25 },
     { header: "Nama Kapal", key: "ship", width: 25 },
     { header: "Agen Kapal", key: "agent", width: 45 },
@@ -32,7 +33,7 @@ function exportExcel(datas) {
     }
   });
 
-  let list = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  let list = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
   // Curah Kering Sheet
   for (let i = 0; i <= counter; i++) {
     list.forEach((item) => {

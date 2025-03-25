@@ -33,6 +33,9 @@ app.post("/extract", (req, res) => {
       .then((rkbmResult) => {
         console.log("RKBM Data: " + JSON.stringify(rkbmResult));
         rkbms.push(rkbmResult);
+      })
+      .catch(error => {
+        console.error('PDF processing error file: ' + rkbmPdf[i].name);
       });
   }
 
