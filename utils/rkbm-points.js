@@ -4,7 +4,7 @@ function getPoints(parsedPdf, rkbmPdf) {
   const pdfSplit = parsedPdf.text.split(" ");
   // console.dir(pdfSplit, { maxArrayLength: null });
   // console.log(parsedPdf);
-  console.log(rkbmPdf.name);
+  // console.log(rkbmPdf.name);
 
   // Perusahaan RKBM
   const companyRKBM = rkbmPdf.name.split(" ")[1].replace(/[()]/g, "");
