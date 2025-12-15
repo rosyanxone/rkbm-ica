@@ -58,8 +58,8 @@ app.post("/extract", (req, res) => {
 app.listen(port);
 console.log(`Listening on port: http://localhost:${port}`);
 
-exec(`start http://localhost:${port}`, (err) => {
-  if (err) {
-    console.error("Failed to open browser:", err);
-  }
-});
+// exec(`start http://localhost:${port}`, (err) => {
+//   if (err) {
+//     console.error("Failed to open browser:", err);
+//   }
+// });
