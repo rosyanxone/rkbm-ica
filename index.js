@@ -18,9 +18,14 @@ app.get("/download", function (req, res) {
 });
 
 app.post("/extract", (req, res) => {
-  if (!req.files && !req.files.pdfFile) {
-    res.status(400);
-    res.end();
+  // Check if files were uploaded at all
+  if (!req.files || Object.keys(req.files).length === 0) {
+    return res.status(400).send("No files were uploaded.");
+  }
+
+  // Check if the specific 'pdfFile' exists
+  if (!req.files.pdfFile) {
+    return res.status(400).send("The pdfFile field is missing.");
   }
 
   const rkbms = [];
@@ -34,8 +39,8 @@ app.post("/extract", (req, res) => {
         console.log("RKBM Data: " + JSON.stringify(rkbmResult));
         rkbms.push(rkbmResult);
       })
-      .catch(error => {
-        console.error('PDF processing error file: ' + rkbmPdf[i].name);
+      .catch((error) => {
+        console.error("PDF processing error file: " + rkbmPdf[i].name);
       });
   }
 
