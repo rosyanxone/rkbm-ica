@@ -24,7 +24,7 @@ function formatDate(dateStr) {
     "Dec",
   ];
   const formattedMonth = months[date.getMonth()];
-  
+
   try {
     // Get last two digits of year
     const formattedYear = year.slice(-2);
@@ -32,7 +32,7 @@ function formatDate(dateStr) {
     // Return formatted date (dd-Mmm-YY)
     return `${formattedDay}-${formattedMonth}-${formattedYear}`;
   } catch (error) {
-    return `${formattedDay}-${formattedMonth}-2025`;
+    return `${formattedDay}-${formattedMonth}-2026`;
   }
 }
 

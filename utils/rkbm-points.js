@@ -4,6 +4,7 @@ function getPoints(parsedPdf, rkbmPdf) {
   const pdfSplit = parsedPdf.text.split(" ");
   // console.dir(pdfSplit, { maxArrayLength: null });
   // console.log(parsedPdf);
+  // console.log(pdfSplit);
   // console.log(rkbmPdf.name);
 
   // Perusahaan RKBM
@@ -13,7 +14,7 @@ function getPoints(parsedPdf, rkbmPdf) {
   const planRKBM = rkbmPdf.name.split(" ")[0] == "RKBM-B" ? "Bongkar" : "Muat";
 
   // Tanggal RKBM
-  const tglRKBM = rkbmDate(pdfSplit, rkbmPdf.name);
+  const tglRKBM = rkbmDate(pdfSplit);
 
   // Nama Kapal RKBM
   const kapalRKBM = rkbmShip(pdfSplit);
@@ -60,10 +61,10 @@ function rkbmDate(pdfSplit) {
   let point6 = [];
 
   let point6From = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("KEPELABUHANAN\n"))[0]
+    pdfSplit.filter((str) => str.includes("KEPELABUHANAN\n"))[0],
   );
   let point6To = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("Muat\nPT."))[0]
+    pdfSplit.filter((str) => str.includes("Muat\nPT."))[0],
   );
 
   for (let n = point6From; n <= point6To - 2; n++) {
@@ -81,13 +82,31 @@ function rkbmDate(pdfSplit) {
     return formatDate(point6.join(" "));
   }
 
+  let date = point6
+    .join(" ")
+    .replace("KEPELABUHANAN\nSAMARINDA\nSAMARINDA, ", "")
+    .replace("\nPerusahaan", "");
+  let result = formatDate(date);
+
+  // case 3
+  if (typeof result == undefined || result.includes("undefined")) {
+    console.log("b");
+    point6 = [];
+
+    let point6b = pdfSplit.indexOf(
+      pdfSplit.filter((str) => str.includes("2026\nPerusahaan"))[0],
+    );
+
+    point6.push(pdfSplit[point6b - 2]);
+    point6.push(pdfSplit[point6b - 1]);
+    point6.push(pdfSplit[point6b]);
+    date = `${point6[0]} ${point6[1]} ${point6[2].split("\n")[0]}`;
+
+    result = formatDate(date);
+  }
+
   // TANGGAL RESULT
-  return formatDate(
-    point6
-      .join(" ")
-      .replace("KEPELABUHANAN\nSAMARINDA\nSAMARINDA, ", "")
-      .replace("\nPerusahaan", "")
-  );
+  return result;
 }
 
 function rkbmShip(pdfSplit) {
@@ -95,19 +114,19 @@ function rkbmShip(pdfSplit) {
 
   // try check ship
   let point1From = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("Kapal:"))[0]
+    pdfSplit.filter((str) => str.includes("Kapal:"))[0],
   );
   let point1To = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("2.DWT"))[0]
+    pdfSplit.filter((str) => str.includes("2.DWT"))[0],
   );
 
   // if ship not found
   if (point1From == -1 || point1To == -1) {
     point1From = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("Kapal\n:"))[0]
+      pdfSplit.filter((str) => str.includes("Kapal\n:"))[0],
     );
     point1To = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("\n2\nDWT"))[0]
+      pdfSplit.filter((str) => str.includes("\n2\nDWT"))[0],
     );
 
     // join strings in array case 2
@@ -140,10 +159,10 @@ function rkbmAgent(pdfSplit) {
   let point4 = [];
 
   let point4From = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("Laut/Agen:"))[0]
+    pdfSplit.filter((str) => str.includes("Laut/Agen:"))[0],
   );
   let point4To = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("5.Tiba"))[0]
+    pdfSplit.filter((str) => str.includes("5.Tiba"))[0],
   );
 
   point4 = mergeArray(point4From, point4To, pdfSplit);
@@ -151,10 +170,10 @@ function rkbmAgent(pdfSplit) {
   // Case 2
   if (point4[0] == undefined) {
     point4From = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("Agen\n:"))[0]
+      pdfSplit.filter((str) => str.includes("Agen\n:"))[0],
     );
     point4To = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("\n5"))[0]
+      pdfSplit.filter((str) => str.includes("\n5"))[0],
     );
 
     point4 = mergeArray(point4From, point4To, pdfSplit);
@@ -171,10 +190,10 @@ function rkbmLoads(pdfSplit, planRKBM) {
 
   // Case 1
   let point5From = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("10.Rencana"))[0]
+    pdfSplit.filter((str) => str.includes("10.Rencana"))[0],
   );
   let point5To = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("11."))[0]
+    pdfSplit.filter((str) => str.includes("11."))[0],
   );
 
   if (point5From != -1 || point5To != -1) {
@@ -188,10 +207,10 @@ function rkbmLoads(pdfSplit, planRKBM) {
   // Case 2
   if (!point5.length > 0) {
     point5From = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("9.Rencana"))[0]
+      pdfSplit.filter((str) => str.includes("9.Rencana"))[0],
     );
     point5To = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("10.Rencana"))[0]
+      pdfSplit.filter((str) => str.includes("10.Rencana"))[0],
     );
 
     if (point5From != -1 || point5To != -1) {
@@ -206,7 +225,7 @@ function rkbmLoads(pdfSplit, planRKBM) {
   // Case 3
   if (!point5.length > 0) {
     point5From = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("MT\n"))[0]
+      pdfSplit.filter((str) => str.includes("MT\n"))[0],
     );
     for (let m = point5From - 1; m <= point5From - 1; m++) {
       point5.push(pdfSplit[m].replace(/[^0-9,]/g, ""));
@@ -216,7 +235,7 @@ function rkbmLoads(pdfSplit, planRKBM) {
   let muatanRKBM = null;
   if (point5[0] === "1") {
     point5From = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("10.Rencana"))[0]
+      pdfSplit.filter((str) => str.includes("10.Rencana"))[0],
     );
 
     const matches = pdfSplit[point5From].replace(/,/g, "").match(/\d+/);
@@ -246,7 +265,7 @@ function rkbmLoads(pdfSplit, planRKBM) {
 
 function rkbmItem(pdfSplit, planRKBM) {
   let point7From = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("KeringBATU"))[0]
+    pdfSplit.filter((str) => str.includes("KeringBATU"))[0],
   );
 
   const result = () => {
@@ -261,7 +280,7 @@ function rkbmItem(pdfSplit, planRKBM) {
       }
     } else {
       const point7FromAlt = pdfSplit.indexOf(
-        pdfSplit.filter((str) => str.includes("Cair"))[0]
+        pdfSplit.filter((str) => str.includes("Cair"))[0],
       );
 
       if (pdfSplit[point7FromAlt]) {
@@ -278,7 +297,7 @@ function rkbmItem(pdfSplit, planRKBM) {
         }
       } else {
         point7From = pdfSplit.indexOf(
-          pdfSplit.filter((str) => str.includes("BATUBARA"))[0]
+          pdfSplit.filter((str) => str.includes("BATUBARA"))[0],
         );
 
         if (point7From != -1) {
@@ -307,7 +326,7 @@ function rkbmItem(pdfSplit, planRKBM) {
 
 function rkbmClassification(pdfSplit) {
   let point8 = pdfSplit.indexOf(
-    pdfSplit.filter((str) => str.includes("Curah"))[0]
+    pdfSplit.filter((str) => str.includes("Curah"))[0],
   );
   let result = pdfSplit[point8 + 1].includes("Kering")
     ? "Curah Kering"
@@ -316,7 +335,7 @@ function rkbmClassification(pdfSplit) {
   // Case 2
   if (point8 == -1) {
     point8 = pdfSplit.indexOf(
-      pdfSplit.filter((str) => str.includes("CURAH"))[0]
+      pdfSplit.filter((str) => str.includes("CURAH"))[0],
     );
     result = pdfSplit[point8 + 1].includes("KERING")
       ? "Curah Kering"
